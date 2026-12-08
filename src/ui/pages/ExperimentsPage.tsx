@@ -175,7 +175,9 @@ export function ExperimentsPage() {
       if (!el) return;
       const n = Math.max(0, Math.min(N - 1, i));
       target.current = n;
-      el.scrollTo({ top: n * el.clientHeight, behavior: still ? 'auto' : 'smooth' });
+      // One step glides; a jump of several slides goes straight there, since snapping can halt a long glide part way.
+      const far = Math.abs(n * el.clientHeight - el.scrollTop) > el.clientHeight * 1.5;
+      el.scrollTo({ top: n * el.clientHeight, behavior: still || far ? 'auto' : 'smooth' });
       // If something cuts the smooth scroll short, finish the move so the pile never rests between slides.
       window.clearTimeout(finish.current);
       finish.current = window.setTimeout(() => {
