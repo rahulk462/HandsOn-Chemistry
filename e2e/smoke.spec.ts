@@ -95,11 +95,6 @@ test('experiments slideshow: stacked slides step one at a time, expand full scre
   await expect(page.locator('.pslide.is-top h2')).toHaveText('Intermolecular forces');
   await page.getByRole('button', { name: 'Previous slide' }).click();
   await expect(page.locator('.pslide.is-top h2')).toHaveText('From Lewis structure to 3D shape');
-  const state = await page.evaluate(() => {
-    const r = document.querySelector('.room') as HTMLElement;
-    return { top: r.scrollTop, h: r.clientHeight, cls: [...document.querySelectorAll('.pslide')].map((e) => e.className).join('|') };
-  });
-  console.log('pile state', JSON.stringify(state));
   await page.getByRole('link', { name: 'Open Build' }).click();
   await expect(page.locator('.shape-name')).toHaveText('bent');
   expect(errors).toEqual([]);

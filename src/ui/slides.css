@@ -13,7 +13,7 @@
 .track { position: relative; }
 .snap { position: absolute; left: 0; width: 1px; height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; }
 
-.pile { position: sticky; top: 0; height: 100dvh; display: grid; place-items: center; overflow: hidden; isolation: isolate; }
+.pile { position: fixed; inset: 0; height: 100dvh; display: grid; place-items: center; overflow: hidden; isolation: isolate; }
 /* the spotlight: a soft cone from above and the pool of light it throws on the bench */
 .spot {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
