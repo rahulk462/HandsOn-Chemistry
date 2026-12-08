@@ -138,6 +138,14 @@ export function ExperimentsPage() {
     return () => (el.removeEventListener('scroll', on), el.removeEventListener('scrollend', settle), cancelAnimationFrame(raf));
   }, []);
 
+  /** The slide to count from: where the pile sits when it is still, or where it is heading mid-move. */
+  const base = () => {
+    const el = room.current;
+    if (!el) return target.current;
+    const at = el.scrollTop / Math.max(1, el.clientHeight);
+    return Math.abs(at - Math.round(at)) < 0.02 ? Math.round(at) : target.current;
+  };
+
   const go = useCallback(
     (i: number) => {
       const el = room.current;
@@ -165,7 +173,7 @@ export function ExperimentsPage() {
       const dir = Math.sign(acc);
       acc = 0;
       lockUntil = now + 750;
-      go(target.current + dir);
+      go(base() + dir);
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
@@ -189,8 +197,8 @@ export function ExperimentsPage() {
         return;
       }
       if ((e.target as HTMLElement).closest('a, button')) return;
-      if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) (e.preventDefault(), go(target.current + 1));
-      else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) (e.preventDefault(), go(target.current - 1));
+      if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) (e.preventDefault(), go(base() + 1));
+      else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) (e.preventDefault(), go(base() - 1));
       else if (e.key === 'Home') (e.preventDefault(), go(0));
       else if (e.key === 'End') (e.preventDefault(), go(N - 1));
       else if (e.key === 'Enter') (e.preventDefault(), expand(current));
@@ -222,14 +230,14 @@ export function ExperimentsPage() {
             />
           ))}
           <nav className="pile-foot" aria-label="Slides">
-            <button onClick={() => go(target.current - 1)} disabled={current === 0} aria-label="Previous slide">
+            <button onClick={() => go(base() - 1)} disabled={current === 0} aria-label="Previous slide">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 12.5 6-6 6 6" /></svg>
             </button>
             <p aria-live="polite">
               <b>{current + 1}</b> of {N}
               <span className="sr-only">: {SLIDES[current].title}</span>
             </p>
-            <button onClick={() => go(target.current + 1)} disabled={current === N - 1} aria-label="Next slide">
+            <button onClick={() => go(base() + 1)} disabled={current === N - 1} aria-label="Next slide">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7.5 6 6 6-6" /></svg>
             </button>
           </nav>

@@ -92,6 +92,7 @@ test('experiments slideshow: stacked slides step one at a time, expand full scre
   await expect(page.getByRole('dialog', { name: 'Intermolecular forces' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.pslide.is-top h2')).toHaveText('Intermolecular forces');
   await page.getByRole('button', { name: 'Previous slide' }).click();
   await expect(count).toContainText('2');
   await page.locator('.pslide.is-top').getByRole('link', { name: 'Open Build' }).click();
