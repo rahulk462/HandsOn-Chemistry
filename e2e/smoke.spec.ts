@@ -73,43 +73,55 @@ test('PES, kinetics and lessons render', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('experiments slideshow: stacked slides step one at a time, expand full screen, open an experiment', async ({ page }) => {
+test('experiments slideshow: About on top, slides step one at a time, expand full screen, open an experiment', async ({ page }) => {
   const errors = watchErrors(page);
+  const top = page.locator('.pslide.is-top h2');
+  const num = page.locator('.pile-foot p b');
   await page.goto('./');
-  await expect(page.locator('.pslide')).toHaveCount(8);
+  await expect(page.locator('.pslide')).toHaveCount(9);
   await expect(page.locator('.tabs')).toHaveCount(0);
-  const count = page.locator('.pile-foot p');
-  await expect(count).toContainText('1');
+  await expect(top).toHaveText('About Molecule Lab');
+  await expect(num).toHaveText('1');
+  await page.mouse.move(640, 360);
+  await page.mouse.wheel(0, 120);
+  await expect(top).toHaveText('Photoelectron spectroscopy');
+  await expect(num).toHaveText('2');
   await page.locator('.pslide.is-top').hover();
   await expect(page.locator('.pslide.is-top svg.scene.run')).toBeVisible();
-  await page.mouse.wheel(0, 120);
-  await expect(count).toContainText('2');
   await page.getByRole('button', { name: 'Next slide' }).click();
-  await expect(count).toContainText('3');
-  await expect(page.locator('.pslide.is-top h2')).toHaveText('Intermolecular forces');
-  await page.waitForTimeout(600);
+  await expect(top).toHaveText('From Lewis structure to 3D shape');
+  await page.getByRole('button', { name: 'Next slide' }).click();
+  await expect(top).toHaveText('Intermolecular forces');
+  await expect(num).toHaveText('4');
   await page.locator('.pslide.is-top').getByRole('button', { name: 'View full screen' }).click();
   await expect(page.getByRole('dialog', { name: 'Intermolecular forces' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.locator('.pslide.is-top h2')).toHaveText('Intermolecular forces');
+  await expect(top).toHaveText('Intermolecular forces');
   await page.getByRole('button', { name: 'Previous slide' }).click();
-  await expect(page.locator('.pslide.is-top h2')).toHaveText('From Lewis structure to 3D shape');
+  await expect(top).toHaveText('From Lewis structure to 3D shape');
   await page.getByRole('link', { name: 'Open Build' }).click();
   await expect(page.locator('.shape-name')).toHaveText('bent');
+  await expect(page.locator('.lab-about summary')).toContainText('VSEPR');
   expect(errors).toEqual([]);
+});
+
+test('About slide contents jump straight to an experiment', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('navigation', { name: 'Experiments in this lab' }).getByRole('button', { name: /Galvanic cells/ }).click();
+  await expect(page.locator('.pslide.is-top h2')).toHaveText('Galvanic cells');
 });
 
 test('about page opens from the corner, by link, and closes back to the slides', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('./');
-  await page.getByRole('button', { name: 'How to use this lab' }).click();
+  await page.locator('.about-btn').click();
   await expect(page.getByRole('dialog', { name: 'How to use Molecule Lab' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.goto('./#about');
   await expect(page.getByRole('heading', { name: 'For teachers' })).toBeVisible();
   await page.getByRole('button', { name: 'Back to slides' }).click();
-  await expect(page.locator('.pslide.is-top h2')).toHaveText('Photoelectron spectroscopy');
+  await expect(page.locator('.pslide.is-top h2')).toHaveText('About Molecule Lab');
   expect(errors).toEqual([]);
 });
