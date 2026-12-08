@@ -50,6 +50,8 @@ export function App() {
     document.documentElement.classList.toggle('projector', s.projector);
   }, [s.projector]);
 
+  if (tab === 'experiments') return <ExperimentsPage />;
+
   return (
     <div className="app">
       <header className="top">
@@ -60,6 +62,9 @@ export function App() {
           <p>AP Chemistry: build molecules and see why structure decides shape, forces, energy and acidity.</p>
         </div>
         <div className="top-controls">
+          <a className="back-link" href="#experiments">
+            All experiments
+          </a>
           <button
             className={s.projector ? 'on' : ''}
             onClick={() => {
@@ -79,23 +84,9 @@ export function App() {
           )}
         </div>
         {shareOpen && tab === 'build' && <SharePanel onClose={() => setShareOpen(false)} />}
-        <nav className="tabs" aria-label="Lab sections">
-          <a href="#experiments" className={tab === 'experiments' ? 'on' : ''} aria-current={tab === 'experiments' ? 'page' : undefined}>
-            All experiments
-            <small>Slideshow</small>
-          </a>
-          {TABS.map((t) => (
-            <a key={t.id} href={`#${t.id}`} className={t.id === tab ? 'on' : ''} aria-current={t.id === tab ? 'page' : undefined}>
-              {t.label}
-              <small>{t.unit}</small>
-            </a>
-          ))}
-        </nav>
       </header>
 
-      {tab === 'experiments' ? (
-        <ExperimentsPage />
-      ) : tab === 'build' ? (
+      {tab === 'build' ? (
         <BuildPage />
       ) : (
         <Suspense fallback={<p className="loading">Loading…</p>}>

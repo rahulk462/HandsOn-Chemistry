@@ -47,9 +47,12 @@ button { cursor: pointer; }
 .brand h1 { margin: 0; font-size: clamp(30px, 3.4vw, 42px); line-height: 1.05; letter-spacing: -0.02em; }
 .brand h1 a { color: inherit; text-decoration: none; }
 .brand h1 a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.back-link { display: inline-flex; align-items: center; color: inherit; text-decoration: none; font-weight: 700; }
+.back-link:hover { border-color: var(--accent); }
+.back-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .brand p { margin: 4px 0 0; color: var(--muted); max-width: 60ch; }
 .top-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.top-controls > button, .toolbar button, .pick select, .lesson-bar button, .share button:not(.link), .locked-body button {
+.top-controls > button, .back-link, .toolbar button, .pick select, .lesson-bar button, .share button:not(.link), .locked-body button {
   min-height: 40px; padding: 6px 14px; border: 1px solid var(--rule); background: var(--paper); border-radius: 8px;
 }
 .top-controls > button:hover, .toolbar button:hover:not(:disabled) { border-color: var(--accent); }
