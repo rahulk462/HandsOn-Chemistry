@@ -3,7 +3,6 @@
 // ΔG = ΔH − TΔS at any temperature.
 import bondData from '../data/bondEnthalpies.json';
 import thermo from '../data/thermo.json';
-import { analyze } from './analyze';
 import { preset } from './presets';
 
 export type Species = {
@@ -17,7 +16,7 @@ export type Species = {
   atoms: Record<string, number>;
 };
 
-export const SPECIES: Species[] = thermo.species as Species[];
+export const SPECIES: Species[] = thermo.species as unknown as Species[];
 export const species = (key: string): Species => {
   const s = SPECIES.find((x) => x.key === key);
   if (!s) throw new Error(`No species ${key}`);

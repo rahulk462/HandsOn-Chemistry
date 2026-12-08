@@ -139,7 +139,7 @@ export function interactionLayout(a: Analysis, count = 3): InteractionLayout | n
     const h = els.findIndex((el, i) => el === 'H' && nb(i).some((j) => HB_ATOMS.has(els[j])));
     const x = nb(h)[0];
     // acceptor: an N/O/F lone pair, preferably on a different atom from the donor's partner
-    const accs = els.map((el, i) => i).filter((i) => HB_ATOMS.has(els[i]) && emb.domains[i].some((d) => d.domain.kind === 'lone'));
+    const accs = els.map((_, i) => i).filter((i) => HB_ATOMS.has(els[i]) && emb.domains[i].some((d) => d.domain.kind === 'lone'));
     const acc = accs.find((i) => i !== x) ?? accs[0];
     const lp = emb.domains[acc].find((d) => d.domain.kind === 'lone')!.dir;
     const d = normalize(sub(P[h], P[x]));

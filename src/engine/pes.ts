@@ -7,7 +7,7 @@ export type Peak = { subshell: string; energy: number; electrons: number };
 export const PES_ELEMENTS = Object.keys(data.elements);
 
 export function pesPeaks(symbol: string): Peak[] {
-  const rows = (data.elements as Record<string, [string, number, number][]>)[symbol];
+  const rows = (data.elements as unknown as Record<string, [string, number, number][]>)[symbol];
   if (!rows) return [];
   return rows.map(([subshell, energy, electrons]) => ({ subshell, energy, electrons }));
 }
