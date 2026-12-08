@@ -56,6 +56,7 @@ describe('Lewis bookkeeping', () => {
     expect(a.ok).toBe(false);
     expect(a.currentForm).toBe(-1);
     expect(a.lewis?.forms[0].orders).toEqual([2, 2]);
+    expect(a.embedding).toBeNull();
   });
 
   it('allows the incomplete octet on boron in BF3', () => {

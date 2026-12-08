@@ -22,7 +22,8 @@ export function layout2d(mol: MoleculeInput, center: Vec2 = [0, 0]): MoleculeInp
   for (let s = 0; s < n; s++) {
     if (pos[s]) continue;
     const comp = collect(s, nbrs);
-    const root = comp.reduce((b, i) => (heavyDeg(i) * 10 + nbrs[i].length > heavyDeg(b) * 10 + nbrs[b].length ? i : b), comp[0]);
+    const rank = (i: number) => (mol.atoms[i].element !== 'H' ? 1000 : 0) + heavyDeg(i) * 10 + nbrs[i].length;
+    const root = comp.reduce((b, i) => (rank(i) > rank(b) ? i : b), comp[0]);
     pos[root] = [offset, 0];
     const kids = order(nbrs[root], mol, heavyDeg);
     const k = kids.length;

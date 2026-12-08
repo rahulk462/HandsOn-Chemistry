@@ -58,7 +58,9 @@ export function analyze(input: MoleculeInput): Analysis {
   // Resonance-averaged bond orders when the drawing is one of the equivalent best forms.
   const avgFC = lewis && currentForm >= 0 ? lewis.averageFormalCharge : assignment.formalCharge;
   const avgOrders = lewis && currentForm >= 0 ? lewis.averageOrders : orders;
-  if (input.atoms.length > 0 && !tooManyDomains && assignment.leftover <= 0) {
+  // Shapes and dipoles are only shown for a valid Lewis structure, so a wrong drawing
+  // never produces a confident-looking (and wrong) 3D answer.
+  if (ok && !tooManyDomains && assignment.leftover <= 0) {
     embedding = embed(graph, assignment, avgOrders);
     embedding.domains.forEach((ds, i) => {
       const bonding = ds.filter((d) => d.domain.kind === 'bond').length;
