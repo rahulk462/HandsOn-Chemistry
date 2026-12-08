@@ -29,7 +29,7 @@ function readTab(): TabId {
   const h = window.location.hash.replace(/^#/, '').split('?')[0];
   const tab = TABS.find((t) => t.id === h)?.id;
   if (tab) return tab;
-  if (h === 'experiments') return 'experiments';
+  if (h === 'experiments' || h === 'about') return 'experiments';
   const q = new URLSearchParams(window.location.search);
   return q.has('p') || q.has('m') || q.has('lesson') ? 'build' : 'experiments';
 }
