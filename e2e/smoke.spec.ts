@@ -1,0 +1,74 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// One pass through every section of the lab in a real browser: each page renders,
+// its first prediction can be answered, and nothing logs an error.
+function watchErrors(page: Page) {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  return errors;
+}
+
+test('build page: water loads, shape shows, Remove H⁺ gives hydroxide', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('./#build');
+  await expect(page.locator('.pane-head h2').first()).toContainText('Water');
+  await expect(page.locator('.shape-name')).toHaveText('bent');
+  await page.getByRole('button', { name: 'Remove H⁺' }).click();
+  await expect(page.locator('.pane-head h2').first()).toContainText('Hydroxide');
+  expect(errors).toEqual([]);
+});
+
+test('share link opens a preset with predict-first', async ({ page }) => {
+  await page.goto('./?p=SF4&predict=1#build');
+  await expect(page.getByText(/What is the molecular shape of SF/)).toBeVisible();
+});
+
+test('forces: ethanol boils higher than dimethyl ether', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('./#forces');
+  await page.locator('.verdict-card .choices button').first().click();
+  await expect(page.locator('.verdict-card .answer')).toContainText('Correct');
+  expect(errors).toEqual([]);
+});
+
+test('energy: methane combustion is exothermic and N₂O₄ ΔG flips sign', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('./#reactions');
+  await page.getByRole('button', { name: /Exothermic/ }).click();
+  await expect(page.locator('.qcard .answer').first()).toContainText('Correct');
+  await page.locator('.pick-row select').first().selectOption('n2o4');
+  await expect(page.locator('.g-fig + .note')).toContainText(/changes sign at T = ΔH\/ΔS ≈ 32\d K/);
+  expect(errors).toEqual([]);
+});
+
+test('acids: buffer and titration respond', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('./#acids');
+  await page.getByRole('button', { name: 'Add 2 mmol HCl' }).click();
+  await expect(page.locator('.log')).toContainText('4.74 → 4.57');
+  await page.getByRole('button', { name: 'Half-equivalence' }).click();
+  await expect(page.locator('.step-text').last()).toContainText('pH = pKa');
+  expect(errors).toEqual([]);
+});
+
+test('cells: Zn/Cu gives 1.10 V', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('./#cells');
+  await page.getByRole('button', { name: /Left: Zn/ }).click();
+  await expect(page.locator('.stat').first()).toContainText('1.10 V');
+  expect(errors).toEqual([]);
+});
+
+test('PES, kinetics and lessons render', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('./#pes');
+  await expect(page.getByRole('heading', { name: 'Mystery spectrum' })).toBeVisible();
+  await page.goto('./#kinetics');
+  await expect(page.locator('.sim canvas')).toBeVisible();
+  await page.goto('./#challenges');
+  await page.locator('textarea').first().fill('My answer');
+  await page.getByRole('button', { name: 'Show model answer' }).first().click();
+  await expect(page.locator('.answer.model').first()).toBeVisible();
+  expect(errors).toEqual([]);
+});

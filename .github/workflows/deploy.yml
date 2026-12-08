@@ -1,6 +1,7 @@
 name: Test and deploy
 
-# Every push and pull request runs the golden-set tests and a production build.
+# Every push and pull request runs the golden-set tests, a production build and
+# browser smoke tests of every page.
 # Pushes to main also publish the build to GitHub Pages:
 #   https://rahulk462.github.io/HandsOn-Chemistry/
 # One-time setup: Settings > Pages > Build and deployment > Source: "GitHub Actions".
@@ -32,6 +33,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4
         with:

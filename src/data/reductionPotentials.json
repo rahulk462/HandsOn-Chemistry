@@ -1,0 +1,24 @@
+{
+  "_source": "Standard reduction potentials at 25 °C (V) from the table in OpenStax Chemistry 2e (Appendix L), matching the AP Chemistry reference values.",
+  "halves": [
+    { "key": "F2", "ox": "F₂", "red": "F⁻", "equation": "F₂(g) + 2e⁻ → 2F⁻(aq)", "n": 2, "E": 2.87, "metal": false },
+    { "key": "Au3+", "ox": "Au³⁺", "red": "Au", "equation": "Au³⁺(aq) + 3e⁻ → Au(s)", "n": 3, "E": 1.50, "metal": true },
+    { "key": "Cl2", "ox": "Cl₂", "red": "Cl⁻", "equation": "Cl₂(g) + 2e⁻ → 2Cl⁻(aq)", "n": 2, "E": 1.36, "metal": false },
+    { "key": "O2", "ox": "O₂", "red": "H₂O", "equation": "O₂(g) + 4H⁺(aq) + 4e⁻ → 2H₂O(l)", "n": 4, "E": 1.23, "metal": false },
+    { "key": "Br2", "ox": "Br₂", "red": "Br⁻", "equation": "Br₂(l) + 2e⁻ → 2Br⁻(aq)", "n": 2, "E": 1.07, "metal": false },
+    { "key": "Ag+", "ox": "Ag⁺", "red": "Ag", "equation": "Ag⁺(aq) + e⁻ → Ag(s)", "n": 1, "E": 0.80, "metal": true },
+    { "key": "Fe3+", "ox": "Fe³⁺", "red": "Fe²⁺", "equation": "Fe³⁺(aq) + e⁻ → Fe²⁺(aq)", "n": 1, "E": 0.77, "metal": false },
+    { "key": "I2", "ox": "I₂", "red": "I⁻", "equation": "I₂(s) + 2e⁻ → 2I⁻(aq)", "n": 2, "E": 0.54, "metal": false },
+    { "key": "Cu2+", "ox": "Cu²⁺", "red": "Cu", "equation": "Cu²⁺(aq) + 2e⁻ → Cu(s)", "n": 2, "E": 0.34, "metal": true },
+    { "key": "H+", "ox": "H⁺", "red": "H₂", "equation": "2H⁺(aq) + 2e⁻ → H₂(g)", "n": 2, "E": 0.0, "metal": false },
+    { "key": "Pb2+", "ox": "Pb²⁺", "red": "Pb", "equation": "Pb²⁺(aq) + 2e⁻ → Pb(s)", "n": 2, "E": -0.13, "metal": true },
+    { "key": "Sn2+", "ox": "Sn²⁺", "red": "Sn", "equation": "Sn²⁺(aq) + 2e⁻ → Sn(s)", "n": 2, "E": -0.14, "metal": true },
+    { "key": "Ni2+", "ox": "Ni²⁺", "red": "Ni", "equation": "Ni²⁺(aq) + 2e⁻ → Ni(s)", "n": 2, "E": -0.25, "metal": true },
+    { "key": "Fe2+", "ox": "Fe²⁺", "red": "Fe", "equation": "Fe²⁺(aq) + 2e⁻ → Fe(s)", "n": 2, "E": -0.44, "metal": true },
+    { "key": "Zn2+", "ox": "Zn²⁺", "red": "Zn", "equation": "Zn²⁺(aq) + 2e⁻ → Zn(s)", "n": 2, "E": -0.76, "metal": true },
+    { "key": "Al3+", "ox": "Al³⁺", "red": "Al", "equation": "Al³⁺(aq) + 3e⁻ → Al(s)", "n": 3, "E": -1.66, "metal": true },
+    { "key": "Mg2+", "ox": "Mg²⁺", "red": "Mg", "equation": "Mg²⁺(aq) + 2e⁻ → Mg(s)", "n": 2, "E": -2.37, "metal": true },
+    { "key": "Na+", "ox": "Na⁺", "red": "Na", "equation": "Na⁺(aq) + e⁻ → Na(s)", "n": 1, "E": -2.71, "metal": true },
+    { "key": "Li+", "ox": "Li⁺", "red": "Li", "equation": "Li⁺(aq) + e⁻ → Li(s)", "n": 1, "E": -3.04, "metal": true }
+  ]
+}

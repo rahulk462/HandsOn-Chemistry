@@ -1,0 +1,21 @@
+{
+  "_source": "Acid ionization constants at 25 °C as tabulated in OpenStax Chemistry 2e (Appendix H) and the CRC Handbook (pKa). 'strong' means essentially 100% ionized in water. Ka for water and ethanol are given for comparing conjugate-base stability only.",
+  "acids": [
+    { "key": "HCl", "name": "hydrochloric acid", "formula": "HCl", "Ka": "strong", "preset": "HCl", "base": "Cl⁻" },
+    { "key": "HBr", "name": "hydrobromic acid", "formula": "HBr", "Ka": "strong", "preset": "HBr", "base": "Br⁻" },
+    { "key": "HI", "name": "hydroiodic acid", "formula": "HI", "Ka": "strong", "preset": "HI", "base": "I⁻" },
+    { "key": "HNO3", "name": "nitric acid", "formula": "HNO₃", "Ka": "strong", "preset": "HNO3", "base": "NO₃⁻" },
+    { "key": "CCl3COOH", "name": "trichloroacetic acid", "formula": "CCl₃COOH", "Ka": 0.22, "preset": "CCl3COOH", "base": "CCl₃COO⁻" },
+    { "key": "HF", "name": "hydrofluoric acid", "formula": "HF", "Ka": 6.8e-4, "preset": "HF", "base": "F⁻" },
+    { "key": "HNO2", "name": "nitrous acid", "formula": "HNO₂", "Ka": 4.5e-4, "preset": null, "base": "NO₂⁻" },
+    { "key": "HCOOH", "name": "formic acid", "formula": "HCOOH", "Ka": 1.8e-4, "preset": "HCOOH", "base": "HCOO⁻" },
+    { "key": "CH3COOH", "name": "acetic acid", "formula": "CH₃COOH", "Ka": 1.8e-5, "preset": "CH3COOH", "base": "CH₃COO⁻" },
+    { "key": "H2CO3", "name": "carbonic acid", "formula": "H₂CO₃", "Ka": 4.3e-7, "preset": null, "base": "HCO₃⁻" },
+    { "key": "H2S", "name": "hydrosulfuric acid", "formula": "H₂S", "Ka": 8.9e-8, "preset": "H2S", "base": "HS⁻" },
+    { "key": "HClO", "name": "hypochlorous acid", "formula": "HClO", "Ka": 2.9e-8, "preset": null, "base": "ClO⁻" },
+    { "key": "HCN", "name": "hydrocyanic acid", "formula": "HCN", "Ka": 6.2e-10, "preset": "HCN", "base": "CN⁻" },
+    { "key": "NH4+", "name": "ammonium ion", "formula": "NH₄⁺", "Ka": 5.6e-10, "preset": "NH4+", "base": "NH₃" },
+    { "key": "H2O", "name": "water", "formula": "H₂O", "Ka": 1.0e-14, "preset": "H2O", "base": "OH⁻" },
+    { "key": "C2H5OH", "name": "ethanol", "formula": "C₂H₅OH", "Ka": 1.0e-16, "preset": "C2H5OH", "base": "C₂H₅O⁻" }
+  ]
+}

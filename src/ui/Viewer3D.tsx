@@ -105,7 +105,7 @@ function otherNeighbor(a: Analysis, i: number, j: number, P: Vec3[]): Vec3 | nul
   return null;
 }
 
-function chargeColor(q: number): string {
+export function chargeColor(q: number): string {
   const t = Math.max(-1, Math.min(1, q / 0.6));
   const c = new THREE.Color('#f1f3f5');
   return '#' + c.lerp(new THREE.Color(t > 0 ? '#3b6cff' : '#ff3b3b'), Math.abs(t)).getHexString();
@@ -130,7 +130,7 @@ function AtomBall(props: { el: string; pos: Vec3; spaceFill: boolean; charge: nu
   );
 }
 
-function Cylinder({ a, b, radius, color, opacity = 1 }: { a: Vec3; b: Vec3; radius: number; color: string; opacity?: number }) {
+export function Cylinder({ a, b, radius, color, opacity = 1 }: { a: Vec3; b: Vec3; radius: number; color: string; opacity?: number }) {
   const { mid, quat, len } = useMemo(() => {
     const v = sub(b, a);
     const len = length(v);
@@ -145,7 +145,7 @@ function Cylinder({ a, b, radius, color, opacity = 1 }: { a: Vec3; b: Vec3; radi
   );
 }
 
-function BondSticks({ p, q, order, hint }: { p: Vec3; q: Vec3; order: number; hint: Vec3 | null }) {
+export function BondSticks({ p, q, order, hint }: { p: Vec3; q: Vec3; order: number; hint: Vec3 | null }) {
   const u = normalize(sub(q, p));
   let perp = hint ? sub(sub(hint, p), scale(u, dot(sub(hint, p), u))) : cross(u, [0, 0, 1]);
   if (length(perp) < 1e-3) perp = cross(u, [0, 1, 0]);
@@ -180,7 +180,7 @@ function Lobe({ pos, dir, radical, big }: { pos: Vec3; dir: Vec3; radical: boole
   );
 }
 
-function Arrow({ from, vec, color, radius }: { from: Vec3; vec: Vec3; color: string; radius: number }) {
+export function Arrow({ from, vec, color, radius }: { from: Vec3; vec: Vec3; color: string; radius: number }) {
   const L = length(vec);
   const u = normalize(vec);
   const head = Math.min(0.28, L * 0.35);
@@ -236,7 +236,7 @@ function BondDipoles({ analysis, P }: { analysis: Analysis; P: Vec3[] }) {
  * Text drawn into a canvas texture on a sprite. Sprites always face the camera and need
  * no DOM nodes, which keeps rotation smooth on school Chromebooks.
  */
-function TextSprite({ pos, text, height, color, background }: { pos: Vec3; text: string; height: number; color: string; background?: string }) {
+export function TextSprite({ pos, text, height, color, background }: { pos: Vec3; text: string; height: number; color: string; background?: string }) {
   const { texture, aspect } = useMemo(() => {
     const c = document.createElement('canvas');
     const px = 64;

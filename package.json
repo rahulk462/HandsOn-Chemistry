@@ -9,6 +9,7 @@
     "build:single": "vite build --mode single",
     "preview": "vite preview",
     "test": "vitest run",
+    "e2e": "playwright test --trace off",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
@@ -20,6 +21,9 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@rdkit/rdkit": "^2026.9.3",
+    "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",

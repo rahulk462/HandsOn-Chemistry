@@ -6,8 +6,11 @@ import type { Graph } from './lewis';
 import type { Vec3 } from './types';
 import { add, length, normalize, scale, sub } from './vec';
 
-/** AP convention: a bond with an electronegativity difference under 0.4 is treated as nonpolar covalent. */
-export const POLAR_BOND_CUTOFF = 0.4;
+/**
+ * AP convention: C–H bonds (ΔEN 0.35) and anything less polar count as nonpolar covalent,
+ * so hydrocarbons are nonpolar, while S–H (0.38) still makes H₂S polar.
+ */
+export const POLAR_BOND_CUTOFF = 0.36;
 /** Net dipole (in electronegativity units) below which the molecule is called nonpolar. */
 export const NET_DIPOLE_CUTOFF = 0.15;
 /** Formal-charge separation (charge x angstrom) that makes an otherwise nonpolar molecule slightly polar (O3). */
@@ -72,7 +75,7 @@ export function polarity(g: Graph, positions: Vec3[], averageFormalCharge: numbe
     explanation = 'The bonds are nonpolar, but the formal charges are spread unevenly over this bent shape, so there is a small dipole (as in O₃).';
   } else {
     verdict = 'nonpolar';
-    explanation = `Every bond is nonpolar or close to it (ΔEN under ${POLAR_BOND_CUTOFF}), so the molecule is nonpolar.`;
+    explanation = 'Every bond is nonpolar or close to it (ΔEN of 0.35 or less, like C–H), so the molecule is nonpolar.';
   }
   if (g.charge !== 0) explanation += ' (This is an ion: its overall charge matters more than its dipole for intermolecular forces.)';
   return { bondDipoles, net, netMagnitude, verdict, explanation, partialCharges };

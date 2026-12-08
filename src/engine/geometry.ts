@@ -81,7 +81,10 @@ export function embed(g: Graph, a: ElectronAssignment, orders: number[] = a.orde
         const kb = doms[c].findIndex((dc) => dc.kind === 'bond' && dc.neighbor === p);
         const R1 = rotationBetween(local[c][kb], scale(u, -1));
         let dirs = local[c].map(R1);
-        const refP = pickReference(doms[p], k);
+        // Two atoms that both carry lone pairs (H2O2, N2H4) twist so a bond sits anti to a
+        // lone pair, giving the skewed shape rather than a flat trans one.
+        const bothLone = orderOf(p, c) === 1 && doms[p].some((x) => x.kind === 'lone') && doms[c].some((x) => x.kind === 'lone');
+        const refP = bothLone ? doms[p].findIndex((x) => x.kind === 'lone') : pickReference(doms[p], k);
         const refC = pickReference(doms[c], kb);
         if (refP >= 0 && refC >= 0) {
           const ang = signedAngleAbout(dirs[refC], world[p][refP], u) + Math.PI;

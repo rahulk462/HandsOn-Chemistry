@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Analysis } from '../engine/analyze';
+import { record } from './progress';
 import { useStore } from './store';
 
 const FAMILY: Record<number, string[]> = {
@@ -56,6 +57,7 @@ export function PredictCard({ analysis, name, onDone }: { analysis: Analysis; na
       items.push({ ok: false, text: `A polar bond does not make a polar molecule. Each bond here is polar, but the symmetric shape makes the bond dipoles cancel, so ${name} is nonpolar.` });
     else items.push({ ok: false, text: `It is ${pol.verdict}. ${pol.explanation}` });
     onDone({ items });
+    record('build', name, items.every((i) => i.ok));
     reveal();
   };
 
