@@ -72,3 +72,30 @@ test('PES, kinetics and lessons render', async ({ page }) => {
   await expect(page.locator('.answer.model').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('experiments slideshow: stacked slides step one at a time, expand full screen, open an experiment', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('./');
+  await expect(page.locator('.pslide')).toHaveCount(8);
+  await expect(page.locator('.tabs')).toHaveCount(0);
+  const count = page.locator('.pile-foot p');
+  await expect(count).toContainText('1');
+  await page.locator('.pslide.is-top').hover();
+  await expect(page.locator('.pslide.is-top svg.scene.run')).toBeVisible();
+  await page.mouse.wheel(0, 120);
+  await expect(count).toContainText('2');
+  await page.getByRole('button', { name: 'Next slide' }).click();
+  await expect(count).toContainText('3');
+  await expect(page.locator('.pslide.is-top h2')).toHaveText('Intermolecular forces');
+  await page.waitForTimeout(600);
+  await page.locator('.pslide.is-top').getByRole('button', { name: 'View full screen' }).click();
+  await expect(page.getByRole('dialog', { name: 'Intermolecular forces' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.pslide.is-top h2')).toHaveText('Intermolecular forces');
+  await page.getByRole('button', { name: 'Previous slide' }).click();
+  await expect(page.locator('.pslide.is-top h2')).toHaveText('From Lewis structure to 3D shape');
+  await page.getByRole('link', { name: 'Open Build' }).click();
+  await expect(page.locator('.shape-name')).toHaveText('bent');
+  expect(errors).toEqual([]);
+});
