@@ -100,7 +100,7 @@ describe('bond enthalpy table', () => {
   it('estimates CH4 combustion within 10% of the tabulated -802 kJ/mol', () => {
     // CH4 + 2 O2 -> CO2 + 2 H2O(g); the C=O bonds in CO2 use their own average (799)
     const broken = 4 * t['C-H'] + 2 * t['O=O'];
-    const formed = 2 * enthalpies._notes['C=O(CO2)'] + 4 * t['H-O'];
+    const formed = 2 * enthalpies.special['C=O(CO2)'] + 4 * t['H-O'];
     const dH = broken - formed;
     expect(Math.abs(dH - -802) / 802).toBeLessThan(0.1);
   });

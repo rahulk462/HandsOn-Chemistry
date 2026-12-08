@@ -143,7 +143,7 @@ export function App() {
 
       <footer className="foot">
         <p>
-          Bond dipoles use the AP convention: the arrow points toward the more electronegative atom, with a cross at the positive end. Bonds with ΔEN under 0.4 count as nonpolar. Angles come from a repulsion model in which lone pairs push harder than bonding pairs, so they are estimates near the measured values.
+          Bond dipoles use the AP convention: the arrow points toward the more electronegative atom, with a cross at the positive end. Bonds with ΔEN of 0.35 or less (like C–H) count as nonpolar. Angles come from a repulsion model in which lone pairs push harder than bonding pairs, so they are estimates near the measured values.
         </p>
         <p>
           <a href="https://github.com/rahulk462/HandsOn-Chemistry">Source on GitHub</a>
