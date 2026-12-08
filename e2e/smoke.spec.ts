@@ -72,3 +72,18 @@ test('PES, kinetics and lessons render', async ({ page }) => {
   await expect(page.locator('.answer.model').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('experiments slideshow: opens by default, hover runs a scene, buttons and links move on', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('./');
+  const slides = page.locator('.slide');
+  await expect(slides).toHaveCount(8);
+  await expect(page.locator('.deck-controls p')).toContainText('1 of 8');
+  await slides.first().hover();
+  await expect(slides.first().locator('svg.scene.run')).toBeVisible();
+  await page.getByRole('button', { name: 'Next experiment' }).click();
+  await expect(page.locator('.deck-controls p')).toContainText('2 of 8');
+  await slides.nth(1).getByRole('link', { name: 'Open Build' }).click();
+  await expect(page.locator('.shape-name')).toHaveText('bent');
+  expect(errors).toEqual([]);
+});

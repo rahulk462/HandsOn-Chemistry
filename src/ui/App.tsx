@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { BuildPage } from './pages/BuildPage';
+import { ExperimentsPage } from './pages/ExperimentsPage';
 import { shareLink } from './share';
 import { useStore } from './store';
 
@@ -21,11 +22,16 @@ export const TABS = [
   { id: 'kinetics', label: 'Kinetics', unit: 'Unit 5' },
   { id: 'challenges', label: 'Lessons & FRQs', unit: 'All units' },
 ] as const;
-type TabId = (typeof TABS)[number]['id'];
+type TabId = (typeof TABS)[number]['id'] | 'experiments';
 
+/** No hash opens the experiments slideshow, except for share links, which carry a molecule for Build. */
 function readTab(): TabId {
   const h = window.location.hash.replace(/^#/, '').split('?')[0];
-  return (TABS.find((t) => t.id === h)?.id ?? 'build') as TabId;
+  const tab = TABS.find((t) => t.id === h)?.id;
+  if (tab) return tab;
+  if (h === 'experiments') return 'experiments';
+  const q = new URLSearchParams(window.location.search);
+  return q.has('p') || q.has('m') || q.has('lesson') ? 'build' : 'experiments';
 }
 
 export function App() {
@@ -48,7 +54,9 @@ export function App() {
     <div className="app">
       <header className="top">
         <div className="brand">
-          <h1>Molecule Lab</h1>
+          <h1>
+            <a href="#experiments">Molecule Lab</a>
+          </h1>
           <p>AP Chemistry: build molecules and see why structure decides shape, forces, energy and acidity.</p>
         </div>
         <div className="top-controls">
@@ -72,6 +80,10 @@ export function App() {
         </div>
         {shareOpen && tab === 'build' && <SharePanel onClose={() => setShareOpen(false)} />}
         <nav className="tabs" aria-label="Lab sections">
+          <a href="#experiments" className={tab === 'experiments' ? 'on' : ''} aria-current={tab === 'experiments' ? 'page' : undefined}>
+            All experiments
+            <small>Slideshow</small>
+          </a>
           {TABS.map((t) => (
             <a key={t.id} href={`#${t.id}`} className={t.id === tab ? 'on' : ''} aria-current={t.id === tab ? 'page' : undefined}>
               {t.label}
@@ -81,7 +93,9 @@ export function App() {
         </nav>
       </header>
 
-      {tab === 'build' ? (
+      {tab === 'experiments' ? (
+        <ExperimentsPage />
+      ) : tab === 'build' ? (
         <BuildPage />
       ) : (
         <Suspense fallback={<p className="loading">Loading…</p>}>

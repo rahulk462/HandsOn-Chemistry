@@ -1,0 +1,132 @@
+/* Experiments slideshow.
+   IDEA a projector carousel in the lab: each slide is the graphite display stage, lit on a white wall.
+   At rest a slide shows the finished picture of its experiment; hovering (or focusing) runs it from the start.
+   Slides follow AP unit order, so the counter is a real position in the course. */
+
+.experiments { padding: 8px 0 8px; }
+.exp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 22px 0 16px; }
+.exp-head h2 { margin: 0; font-size: clamp(24px, 2.4vw, 30px); letter-spacing: -0.01em; }
+.exp-head p { margin: 0; color: var(--muted); max-width: 62ch; }
+.hint-touch { display: none; }
+@media (hover: none) {
+  .hint-hover { display: none; }
+  .hint-touch { display: block; }
+}
+
+/* the deck breaks out of the page column so neighbours peek in from the edges */
+.deck {
+  --slide-w: min(1120px, 86vw);
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--slide-w);
+  gap: clamp(14px, 2vw, 28px);
+  padding: 6px calc((100vw - var(--slide-w)) / 2) 18px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.deck::-webkit-scrollbar { display: none; }
+.deck:focus-visible { outline: none; }
+.deck:focus-visible .slide.current { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+.slide {
+  scroll-snap-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  min-height: clamp(380px, 56vh, 540px);
+  background: var(--stage);
+  color: var(--stage-ink);
+  border-radius: 20px;
+  overflow: hidden;
+  opacity: 0.5;
+  transform: scale(0.96);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.slide.current, .slide:hover, .slide:focus-within { opacity: 1; transform: none; }
+
+.slide-text { display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: clamp(24px, 3.4vw, 48px); }
+.slide-unit { margin: 0; color: #ffd43b; font-weight: 700; font-size: 16px; }
+.slide h3 { margin: 0; font-size: clamp(28px, 3.1vw, 44px); line-height: 1.06; letter-spacing: -0.02em; text-wrap: balance; }
+.slide-body { margin: 0 0 10px; color: #c3c9d4; font-size: 17px; line-height: 1.55; max-width: 36ch; }
+a.slide-open { display: inline-flex; align-items: center; text-decoration: none; justify-self: start; align-self: flex-start; }
+a.slide-open:focus-visible { outline: 3px solid #ffd43b; outline-offset: 3px; }
+
+.slide-stage { position: relative; display: grid; place-items: center; padding: 18px 18px 18px 0; }
+.scene { width: 100%; height: 100%; max-height: 520px; }
+.play-hint { position: absolute; right: 22px; bottom: 14px; margin: 0; font-size: 13px; color: #8790a0; transition: opacity 0.25s; }
+.slide.playing .play-hint { opacity: 0; }
+@media (hover: none) { .play-hint { display: none; } }
+
+.deck-controls { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 4px 0 10px; }
+.deck-controls p { margin: 0; min-width: 5.5em; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+.deck-controls p b { color: var(--ink); font-size: 20px; }
+.deck-controls button { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--rule); background: var(--paper); }
+.deck-controls button:hover:not(:disabled) { border-color: var(--accent); }
+.deck-controls svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (max-width: 760px) {
+  .deck { --slide-w: 88vw; }
+  .slide { grid-template-columns: 1fr; grid-template-rows: auto 1fr; min-height: 0; }
+  .slide-stage { order: -1; padding: 12px 12px 0; }
+  .slide-text { padding: 18px 22px 24px; gap: 8px; }
+  .slide-body { font-size: 16px; }
+}
+
+/* scene artwork */
+.scene text { font-family: var(--font); }
+.scene .sl { font-size: 17px; font-weight: 700; dominant-baseline: central; }
+.scene .sl:not([text-anchor]) { text-anchor: middle; }
+.scene .sl.small { font-size: 14px; }
+.scene .atom-t { font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.scene .photon { fill: none; stroke: #ffd43b; stroke-width: 2.5; stroke-linecap: round; }
+.scene .lewis-mini line { stroke: #e9ecf1; stroke-width: 3; stroke-linecap: round; }
+.scene .lewis-mini text { font-size: 34px; font-weight: 700; fill: #e9ecf1; text-anchor: middle; dominant-baseline: central; }
+.scene .lobe { fill: rgb(255 255 255 / 0.12); stroke: rgb(255 255 255 / 0.4); stroke-width: 1.5; }
+.scene .hbond { stroke: #69db7c; stroke-width: 3; stroke-dasharray: 6 6; stroke-linecap: round; }
+.scene .sheet-h { font-size: 17px; font-weight: 700; fill: #15171c; }
+.scene .sheet-t { font-size: 14px; fill: #15171c; dominant-baseline: central; }
+.scene .sheet-s { font-size: 13px; fill: #5b616e; text-anchor: end; }
+.scene .a-draw { stroke-dasharray: 1; }
+.scene [class*='a-'] { transform-box: fill-box; }
+.scene .a-pop { transform-origin: center; }
+.scene .a-grow-y { transform-origin: 50% 100%; }
+.scene .a-grow-down { transform-origin: 50% 0%; }
+.scene .a-grow-x { transform-origin: 0% 50%; }
+.scene .a-flash { transform-origin: center; }
+.scene .a-needle { transform-box: view-box; transform-origin: 300px 74px; transform: rotate(40deg); }
+
+/* every entrance waits for its cue (--d) and holds its end state */
+.run .a-pop { animation: s-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) var(--d) both; }
+.run .a-fade { animation: s-fade 0.5s ease-out var(--d) both; }
+.run .a-draw { animation: s-draw var(--t, 0.6s) ease-in-out var(--d) both; }
+.run .a-grow-y, .run .a-grow-down { animation: s-grow-y var(--t, 0.6s) cubic-bezier(0.2, 0.8, 0.3, 1) var(--d) both; }
+.run .a-grow-x { animation: s-grow-x var(--t, 0.6s) ease-out var(--d) both; }
+.run .a-move { animation: s-move var(--t, 0.8s) cubic-bezier(0.2, 0.7, 0.3, 1) var(--d) both; }
+.run .a-turn { animation: s-turn 0.3s ease var(--d) both; }
+.run .a-gone { animation: s-gone 0.35s ease-in var(--d) both; }
+.run .a-flash { animation: s-flash 0.6s ease-out var(--d) both; }
+.run .a-tint { animation: s-tint 0.6s ease var(--d) both; }
+.run .a-needle { animation: s-needle var(--t) cubic-bezier(0.3, 1.4, 0.5, 1) var(--d) both; }
+.run .drift { animation: s-drift var(--t) ease-in-out infinite alternate; }
+.run .drip { animation: s-drip 1.5s ease-in infinite both; }
+
+@keyframes s-pop { from { opacity: 0; transform: scale(0.3); } }
+@keyframes s-fade { from { opacity: 0; } }
+@keyframes s-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes s-grow-y { from { transform: scaleY(0); } }
+@keyframes s-grow-x { from { transform: scaleX(0); } }
+@keyframes s-move { from { opacity: 0; transform: translate(var(--dx), var(--dy)); } 20% { opacity: 1; } }
+@keyframes s-turn { from { fill: #7d97ff; } to { fill: #9aa3b2; } }
+@keyframes s-gone { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-13px); } }
+@keyframes s-flash { from { opacity: 1; transform: scale(0.4); } to { opacity: 0; transform: scale(1.8); } }
+@keyframes s-tint { from { fill: #c9d3e6; opacity: 0.22; } to { fill: #f783ac; opacity: 0.75; } }
+@keyframes s-needle { from { transform: rotate(-70deg); } to { transform: rotate(40deg); } }
+@keyframes s-drift { to { transform: translate(var(--dx), var(--dy)); } }
+@keyframes s-drip { 0% { opacity: 0; transform: translateY(0); } 10% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(70px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide { transition: none; transform: none; }
+}

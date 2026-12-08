@@ -55,7 +55,7 @@ export function shareLink(m: MoleculeInput, presetKey: string | null, opts: { hi
   else params.set('m', encodeMolecule(m));
   if (opts.predict) params.set('predict', '1');
   else if (opts.hide) params.set('hide', '1');
-  return `${baseUrl()}?${params.toString()}`;
+  return `${baseUrl()}?${params.toString()}#build`;
 }
 
 export type StartState = { molecule?: MoleculeInput; presetKey?: string; predict: boolean; hide: boolean; lesson: boolean };
