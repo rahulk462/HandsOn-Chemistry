@@ -114,3 +114,9 @@ publishes `main` to GitHub Pages. One-time setup in the repository:
 All phases of the roadmap (0–5) and the pedagogy layer are built. Ideas beyond the
 roadmap: teacher accounts and class dashboards (needs a backend), more molecules
 with rings in the IMF sets, and Nernst-equation concentration sliders for cells.
+
+## Visitor stats (private)
+
+The live site counts visits with [GoatCounter](https://www.goatcounter.com): no cookies, no IP addresses, no personal data, only aggregate counts per page (each lab's `#hash` is its own page, e.g. `/kinetics`). Counting only runs on `*.github.io`, never locally, in tests or in the single-file copy.
+
+The stats dashboard is private: https://handson-chemistry.goatcounter.com needs a login. Invite other people under Settings > Users. To use a different site code, set `VITE_GOATCOUNTER_CODE` at build time or change the default in `src/analytics.ts`.

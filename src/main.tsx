@@ -5,6 +5,7 @@ import { readStartState } from './ui/share';
 import { useStore } from './ui/store';
 import { LESSON_UNIT2 } from './engine/presets';
 import './ui/styles.css';
+import { startAnalytics } from './analytics';
 
 // Links like ?p=SF4&predict=1 or ?m=<encoded molecule> open a specific structure.
 const start = readStartState();
@@ -21,3 +22,5 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+startAnalytics();
