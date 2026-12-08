@@ -116,6 +116,21 @@ export function ExperimentsPage() {
   const room = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
+  const [about, setAbout] = useState(() => window.location.hash === '#about');
+  const showAbout = (on: boolean) => {
+    morph(() => setAbout(on), still);
+    try {
+      history.replaceState(null, '', on ? '#about' : '#experiments');
+    } catch {
+      /* sandboxed frame */
+    }
+    if (!on) requestAnimationFrame(() => room.current?.focus({ preventScroll: true }));
+  };
+  useEffect(() => {
+    const on = () => setAbout(window.location.hash === '#about');
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
   const noHover = useMedia('(hover: none)');
   const still = useMedia('(prefers-reduced-motion: reduce)');
   const current = Math.min(N - 1, Math.max(0, Math.round(pos)));
@@ -164,7 +179,7 @@ export function ExperimentsPage() {
     let lockUntil = 0;
     let acc = 0;
     const onWheel = (e: WheelEvent) => {
-      if (open !== null || e.ctrlKey) return;
+      if (open !== null || about || e.ctrlKey) return;
       e.preventDefault();
       const now = performance.now();
       if (now < lockUntil) return;
@@ -177,7 +192,7 @@ export function ExperimentsPage() {
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  }, [go, open]);
+  }, [go, open, about]);
 
   const expand = (i: number) => {
     const el = room.current;
@@ -202,6 +217,10 @@ export function ExperimentsPage() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (about) {
+        if (e.key === 'Escape') (e.preventDefault(), showAbout(false));
+        return;
+      }
       if (open !== null) {
         if (e.key === 'Escape') (e.preventDefault(), close());
         return;
@@ -218,7 +237,7 @@ export function ExperimentsPage() {
   });
 
   return (
-    <div className={`room${open !== null ? ' locked' : ''}`} ref={room} tabIndex={-1} aria-label="Molecule Lab experiments">
+    <div className={`room${open !== null || about ? ' locked' : ''}`} ref={room} tabIndex={-1} aria-label="Molecule Lab experiments">
       <div className="track" style={{ height: `${N * 100}dvh` }}>
         <div className="pile" role="region" aria-roledescription="slide stack" aria-label="Experiments">
           <div className="spot" aria-hidden="true" />
@@ -226,6 +245,9 @@ export function ExperimentsPage() {
             <h1>Molecule Lab</h1>
             <p>AP Chemistry, one experiment per slide</p>
           </header>
+          <button className="about-btn" onClick={() => showAbout(true)} aria-haspopup="dialog">
+            How to use this lab
+          </button>
           {SLIDES.map((s, i) => (
             <PileSlide
               key={s.id}
@@ -258,6 +280,7 @@ export function ExperimentsPage() {
         ))}
       </div>
       {open !== null && <FullSlide slide={SLIDES[open]} still={still} onClose={close} />}
+      {about && <About onClose={() => showAbout(false)} />}
     </div>
   );
 }
@@ -336,6 +359,83 @@ function FullSlide({ slide, still, onClose }: { slide: Slide; still: boolean; on
         <a className="primary slide-open" href={`#${slide.id}`}>
           {slide.open}
         </a>
+      </div>
+      <button className="full-close" ref={closeBtn} onClick={onClose}>
+        Back to slides
+      </button>
+    </div>
+  );
+}
+
+const KEYS: [string, string][] = [
+  ['↓  →  Space  Page Down', 'Next slide'],
+  ['↑  ←  Page Up', 'Previous slide'],
+  ['Home  End', 'First or last slide'],
+  ['Enter', 'Open the top slide full screen'],
+  ['Esc', 'Close full screen or this page'],
+];
+
+/** How to use the lab, for students and teachers. */
+function About({ onClose }: { onClose: () => void }) {
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => closeBtn.current?.focus(), []);
+  return (
+    <div className="about" role="dialog" aria-modal="true" aria-labelledby="about-h">
+      <div className="about-col">
+        <h2 id="about-h">How to use Molecule Lab</h2>
+        <p className="about-lead">
+          Each slide is one hands-on experiment, ordered by AP Chemistry unit. Build a molecule, run a reaction or titrate an acid, and the lab shows why the
+          structure gives the result. Everything runs in your browser, with no account.
+        </p>
+
+        <h3>Move through the slides</h3>
+        <p>Scroll, swipe or use the arrow keys. Each step lifts the top slide away and brings up the next one. On a computer, the counter on the right shows which slide you are on.</p>
+
+        <h3>Preview an experiment</h3>
+        <p>
+          Hover over the top slide to watch a short animation of the experiment. On a phone or tablet the top slide plays on its own. Click a slide, or press{' '}
+          <b>View full screen</b>, to see it large; press Esc or <b>Back to slides</b> to return.
+        </p>
+
+        <h3>Open an experiment and work in it</h3>
+        <p>
+          Press the <b>Open</b> link on a slide to go into that part of the lab. Most sections ask you to predict first: pick an answer, then the lab shows whether
+          you were right and explains the usual mistake. The <b>All experiments</b> button at the top of every section brings you back here.
+        </p>
+        <p>
+          In Build, click to place an atom, drag from one atom to another to bond them, and click a bond to make it double or triple. Lone pairs and formal charges
+          fill in for you, and the 3D model shows the shape and dipoles. Click an atom in 3D to measure its angles.
+        </p>
+
+        <h3>For teachers</h3>
+        <ul>
+          <li>
+            <b>Teacher mode</b> enlarges everything for a projector and hides answers until you press <b>Reveal answers</b>.
+          </li>
+          <li>
+            In Build, <b>Share</b> makes a link to the molecule on screen. Tick <i>Students must predict first</i> so they answer before they see the 3D model.
+          </li>
+          <li>
+            Link a class straight to one section by adding its name after #, such as <code>#acids</code> or <code>#cells</code>.
+          </li>
+        </ul>
+
+        <h3>Your work stays on this device</h3>
+        <p>Progress and written answers are saved only in this browser. Nothing is sent anywhere, so a different computer starts fresh.</p>
+
+        <h3>Keyboard shortcuts</h3>
+        <dl className="keys">
+          {KEYS.map(([k, v]) => (
+            <div key={k}>
+              <dt>
+                {k.split('  ').map((x) => (
+                  <kbd key={x}>{x}</kbd>
+                ))}
+              </dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
       <button className="full-close" ref={closeBtn} onClick={onClose}>
         Back to slides

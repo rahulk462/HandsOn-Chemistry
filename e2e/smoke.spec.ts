@@ -99,3 +99,17 @@ test('experiments slideshow: stacked slides step one at a time, expand full scre
   await expect(page.locator('.shape-name')).toHaveText('bent');
   expect(errors).toEqual([]);
 });
+
+test('about page opens from the corner, by link, and closes back to the slides', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('./');
+  await page.getByRole('button', { name: 'How to use this lab' }).click();
+  await expect(page.getByRole('dialog', { name: 'How to use Molecule Lab' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.goto('./#about');
+  await expect(page.getByRole('heading', { name: 'For teachers' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to slides' }).click();
+  await expect(page.locator('.pslide.is-top h2')).toHaveText('Photoelectron spectroscopy');
+  expect(errors).toEqual([]);
+});
