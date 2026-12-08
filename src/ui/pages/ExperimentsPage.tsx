@@ -186,8 +186,18 @@ export function ExperimentsPage() {
     morph(() => setOpen(i), still);
   };
   const close = () => {
+    const at = target.current;
+    // Put the pile back exactly where it was: some browsers reset the scroll of a locked scroller.
+    const restore = () => {
+      const el = room.current;
+      if (!el) return;
+      el.scrollTo({ top: at * el.clientHeight, behavior: 'auto' });
+      setPos(at);
+      el.focus({ preventScroll: true });
+    };
     morph(() => setOpen(null), still);
-    requestAnimationFrame(() => room.current?.focus({ preventScroll: true }));
+    restore();
+    requestAnimationFrame(restore);
   };
 
   useEffect(() => {
