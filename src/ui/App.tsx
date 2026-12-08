@@ -1,91 +1,57 @@
-import { useEffect, useMemo, useState } from 'react';
-import { analyze, formula, type Analysis } from '../engine/analyze';
-import { LESSON_UNIT2, PRESET_GROUPS, PRESETS, preset } from '../engine/presets';
-import type { MoleculeInput } from '../engine/types';
-import { LewisEditor } from './LewisEditor';
-import { AnalysisPanel, Toolbar, ViewToggles } from './Panels';
-import { FeedbackCard, PredictCard, type Feedback } from './Predict';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { BuildPage } from './pages/BuildPage';
 import { shareLink } from './share';
 import { useStore } from './store';
-import { Viewer3D } from './Viewer3D';
 
-/** Structural key: analysis only depends on elements, bonds and charge, not on 2D positions. */
-function structureKey(m: MoleculeInput) {
-  return JSON.stringify([m.charge, m.atoms.map((a) => a.element + a.id), m.bonds.map((b) => `${b.a}${b.b}${b.order}`)]);
-}
+const ForcesPage = lazy(() => import('./pages/ForcesPage').then((m) => ({ default: m.ForcesPage })));
+const ReactionsPage = lazy(() => import('./pages/ReactionsPage').then((m) => ({ default: m.ReactionsPage })));
+const AcidsPage = lazy(() => import('./pages/AcidsPage').then((m) => ({ default: m.AcidsPage })));
+const CellsPage = lazy(() => import('./pages/CellsPage').then((m) => ({ default: m.CellsPage })));
+const PesPage = lazy(() => import('./pages/PesPage').then((m) => ({ default: m.PesPage })));
+const KineticsPage = lazy(() => import('./pages/KineticsPage').then((m) => ({ default: m.KineticsPage })));
+const ChallengesPage = lazy(() => import('./pages/ChallengesPage').then((m) => ({ default: m.ChallengesPage })));
 
-function safeAnalyze(m: MoleculeInput): Analysis | null {
-  try {
-    return analyze(m);
-  } catch {
-    return null;
-  }
+export const TABS = [
+  { id: 'build', label: 'Build', unit: 'Unit 2' },
+  { id: 'forces', label: 'Forces', unit: 'Unit 3' },
+  { id: 'reactions', label: 'Energy', unit: 'Units 6, 9' },
+  { id: 'acids', label: 'Acids', unit: 'Units 7, 8' },
+  { id: 'cells', label: 'Cells', unit: 'Unit 9' },
+  { id: 'pes', label: 'PES', unit: 'Unit 1' },
+  { id: 'kinetics', label: 'Kinetics', unit: 'Unit 5' },
+  { id: 'challenges', label: 'Lessons & FRQs', unit: 'All units' },
+] as const;
+type TabId = (typeof TABS)[number]['id'];
+
+function readTab(): TabId {
+  const h = window.location.hash.replace(/^#/, '').split('?')[0];
+  return (TABS.find((t) => t.id === h)?.id ?? 'build') as TabId;
 }
 
 export function App() {
   const s = useStore();
-  const key = structureKey(s.molecule);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const analysis = useMemo(() => safeAnalyze(s.molecule), [key]);
-  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [tab, setTab] = useState<TabId>(readTab);
   const [shareOpen, setShareOpen] = useState(false);
-
-  useEffect(() => setFeedback(null), [key]);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-        e.preventDefault();
-        if (e.shiftKey) useStore.getState().redo();
-        else useStore.getState().undo();
-      }
+    const on = () => {
+      setTab(readTab());
+      window.scrollTo(0, 0);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle('projector', s.projector);
   }, [s.projector]);
-
-  const name = useMemo(() => {
-    if (s.presetKey) return preset(s.presetKey).display;
-    const f = formula(s.molecule);
-    const match = PRESETS.find((p) => formula(p.build()) === f);
-    return match ? match.display : f || 'your molecule';
-  }, [s.presetKey, key]); // eslint-disable-line react-hooks/exhaustive-deps
-  const fullName = s.presetKey ? preset(s.presetKey).name : PRESETS.find((p) => p.display === name)?.name ?? (s.molecule.atoms.length ? 'Your molecule' : 'Empty canvas');
-
-  const hidden = s.hideAnswers && !s.revealed && !!analysis?.embedding;
 
   return (
     <div className="app">
       <header className="top">
         <div className="brand">
           <h1>Molecule Lab</h1>
-          <p>AP Chemistry: build a molecule, then see why its structure decides its shape and polarity.</p>
+          <p>AP Chemistry: build molecules and see why structure decides shape, forces, energy and acidity.</p>
         </div>
         <div className="top-controls">
-          <label className="pick">
-            <span className="sr-only">Load a molecule</span>
-            <select value={s.presetKey ?? ''} onChange={(e) => e.target.value && s.load(e.target.value)}>
-              <option value="">Load a molecule…</option>
-              {PRESET_GROUPS.map((g) => (
-                <optgroup key={g} label={g}>
-                  {PRESETS.filter((p) => p.group === g).map((p) => (
-                    <option key={p.key} value={p.key}>
-                      {p.display}  {p.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </label>
-          <button onClick={() => (s.lesson ? s.endLesson() : s.startLesson(LESSON_UNIT2))} className={s.lesson ? 'on' : ''}>
-            {s.lesson ? 'End lesson' : 'Unit 2 lesson'}
-          </button>
-          <label className="chk switch">
-            <input type="checkbox" checked={s.predictFirst} onChange={(e) => s.setPredictFirst(e.target.checked)} />
-            Predict first
-          </label>
           <button
             className={s.projector ? 'on' : ''}
             onClick={() => {
@@ -94,56 +60,47 @@ export function App() {
               if (!s.predictFirst) s.setHideAnswers(on);
             }}
             title="Large text for a projector, with answers hidden until you reveal them"
+            aria-pressed={s.projector}
           >
             Teacher mode
           </button>
-          <button onClick={() => setShareOpen(!shareOpen)} aria-expanded={shareOpen}>
-            Share
-          </button>
+          {tab === 'build' && (
+            <button onClick={() => setShareOpen(!shareOpen)} aria-expanded={shareOpen}>
+              Share
+            </button>
+          )}
         </div>
-        {shareOpen && <SharePanel onClose={() => setShareOpen(false)} />}
+        {shareOpen && tab === 'build' && <SharePanel onClose={() => setShareOpen(false)} />}
+        <nav className="tabs" aria-label="Lab sections">
+          {TABS.map((t) => (
+            <a key={t.id} href={`#${t.id}`} className={t.id === tab ? 'on' : ''} aria-current={t.id === tab ? 'page' : undefined}>
+              {t.label}
+              <small>{t.unit}</small>
+            </a>
+          ))}
+        </nav>
       </header>
 
-      {s.lesson && (
-        <div className="lesson-bar">
-          <span>
-            Unit 2 lesson · molecule {s.lesson.index + 1} of {s.lesson.keys.length}: <b>{name}</b>
-          </span>
-          <button onClick={() => s.lessonStep(-1)} disabled={s.lesson.index === 0}>Previous</button>
-          <button onClick={() => s.lessonStep(1)} disabled={s.lesson.index === s.lesson.keys.length - 1}>Next molecule</button>
-        </div>
+      {tab === 'build' ? (
+        <BuildPage />
+      ) : (
+        <Suspense fallback={<p className="loading">Loading…</p>}>
+          {tab === 'forces' && <ForcesPage />}
+          {tab === 'reactions' && <ReactionsPage />}
+          {tab === 'acids' && <AcidsPage />}
+          {tab === 'cells' && <CellsPage />}
+          {tab === 'pes' && <PesPage />}
+          {tab === 'kinetics' && <KineticsPage />}
+          {tab === 'challenges' && <ChallengesPage />}
+        </Suspense>
       )}
-
-      <Toolbar />
-
-      <main className="workspace">
-        <section className="pane">
-          <div className="pane-head">
-            <h2>
-              {fullName} <span className="formula">{name !== fullName ? name : ''}</span>
-            </h2>
-            <span className="pane-sub">Lewis structure</span>
-          </div>
-          {analysis ? <LewisEditor analysis={analysis} /> : <div className="lewis"><p className="empty-hint">This drawing uses an element the app does not model. Undo or clear to continue.</p></div>}
-        </section>
-        <section className="pane dark">
-          <div className="pane-head">
-            <h2>
-              {hidden ? '3D shape' : analysis?.overallShape ? <span className="shape-name">{analysis.overallShape}</span> : '3D shape'}
-              {!hidden && analysis?.centers.length === 1 && <span className="eg"> · {analysis.centers[0].electronGeometry} electron geometry</span>}
-            </h2>
-          </div>
-          <ViewToggles />
-          {analysis && <Viewer3D analysis={analysis} hidden={hidden} overlay={hidden ? <PredictCard analysis={analysis} name={name} onDone={setFeedback} /> : null} />}
-        </section>
-      </main>
-
-      {feedback && <FeedbackCard feedback={feedback} onClose={() => setFeedback(null)} />}
-      {analysis && <AnalysisPanel analysis={analysis} hidden={hidden} name={name} />}
 
       <footer className="foot">
         <p>
           Bond dipoles use the AP convention: the arrow points toward the more electronegative atom, with a cross at the positive end. Bonds with ΔEN of 0.35 or less (like C–H) count as nonpolar. Angles come from a repulsion model in which lone pairs push harder than bonding pairs, so they are estimates near the measured values.
+        </p>
+        <p>
+          Data: bond enthalpies, ΔH°f, S°, Ka and E° values from the OpenStax Chemistry 2e tables (bond enthalpies are averages, so ΔH estimates are approximate). PES energies are the approximate values used in AP materials. Progress and answers stay in this browser.
         </p>
         <p>
           <a href="https://github.com/rahulk462/HandsOn-Chemistry">Source on GitHub</a>

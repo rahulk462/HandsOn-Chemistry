@@ -1,12 +1,30 @@
 # AP Chem Molecule Lab
 
 A browser app where AP Chemistry students build a molecule once and see why its
-structure decides its shape and polarity. It runs entirely in the browser (no
+structure decides its shape, polarity, intermolecular forces, reaction energy and
+acidity. It runs entirely in the browser (no
 backend, no accounts), so it works on school Chromebooks.
 
 **Open it:** https://rahulk462.github.io/HandsOn-Chemistry/
 
-## What it does (Phases 0 and 1 of the roadmap)
+## Sections
+
+| Tab | AP units | What students do |
+| --- | --- | --- |
+| Build | 2 | Draw Lewis structures, see VSEPR shapes in 3D, polarity, resonance; remove an H⁺; check a structure against RDKit |
+| Forces | 3 | Compare two substances, see H-bonds and dipole alignment in 3D, rank boiling points |
+| Energy | 6, 9 | Balance a reaction, watch bonds break then form, ΔH from bond enthalpies vs ΔH°f, ΔS sign, ΔG with a temperature slider |
+| Acids | 7, 8 | Conjugate-base charge view, the four acid-strength factors, Ka/pH ICE table, buffer beaker with Q vs K, titration curve linked to particles |
+| Cells | 9 | Galvanic cell builder with E°cell, ΔG°, K and animated electron and ion flow |
+| PES | 1 | Photoelectron spectra for H–Ca, compare two elements, mystery spectra |
+| Kinetics | 5 | Particle sandbox with temperature, Ea and catalyst; Maxwell–Boltzmann tail above Ea |
+| Lessons & FRQs | all | Guided path per unit, AP-style free-response prompts with model answers, progress |
+
+Every section asks for a prediction before it shows the answer, includes a
+misconception check, and respects Teacher mode (answers hidden until revealed).
+Progress and written answers are kept in the browser's localStorage only.
+
+### Phase 0 and 1 details (Build tab)
 
 - **2D Lewis editor.** Click to place an atom, drag from an atom to bond it, click a
   bond to cycle single, double, triple. Lone pairs and formal charges
@@ -37,7 +55,8 @@ backend, no accounts), so it works on school Chromebooks.
 - **Share** makes a link to the exact structure on screen. Tick *Students must
   predict first* to make students answer before they see the 3D model.
 - Link formats: `?p=SF4` opens a preset, `?p=SF4&predict=1` adds predict-first,
-  `?lesson=unit2` starts the Unit 2 lesson.
+  `?lesson=unit2` starts the Unit 2 lesson. Each tab has its own address, such as
+  `#acids` or `#cells`, so you can link a class straight to one section.
 
 ## Development
 
@@ -45,6 +64,7 @@ backend, no accounts), so it works on school Chromebooks.
 npm install
 npm run dev        # local dev server
 npm test           # engine unit tests and the golden set
+npm run e2e        # browser smoke test of every tab (after npm run build)
 npm run build      # production build in dist/
 npm run build:single  # everything inlined into one HTML file (dist-single/)
 ```
@@ -55,9 +75,15 @@ angles, polarity, formal charges, resonance count) for 40 molecules, including t
 15 in the Phase 1 gate: H₂O, NH₃, CH₄, CO₂, BF₃, SO₂, SO₃, NO₃⁻, CO₃²⁻, PCl₅, SF₄,
 ClF₃, XeF₂, SF₆, XeF₄. CI fails if any answer changes.
 
-Reference data lives in `src/data/`: `elements.json` (Pauling electronegativity,
-covalent radius, CPK colour, and which elements are in AP main-group scope) and
-`bondEnthalpies.json` (average bond enthalpies for Phase 3).
+Other checks in `tests/`: every preset is cross-checked against RDKit
+(`@rdkit/rdkit`, connectivity, charge and unpaired electrons); the IMF ranking
+matches measured boiling points for all six ranking sets; thermodynamics, acid
+strength, pH, titration, cell potential and PES values are pinned to textbook
+answers.
+
+Reference data lives in `src/data/`: `elements.json`, `bondEnthalpies.json`
+(OpenStax Chemistry 2e Table 7.2), `thermo.json` (ΔH°f and S°), `acids.json` (Ka),
+`reductionPotentials.json` (E°) and `pes.json` (approximate AP binding energies).
 
 ## Deployment
 
@@ -67,7 +93,7 @@ publishes `main` to GitHub Pages. One-time setup in the repository:
 
 ## Modelling notes
 
-- Bonds with ΔEN under 0.4 count as nonpolar covalent (the AP convention), so
+- Bonds with ΔEN of 0.35 or less (C–H is 0.35) count as nonpolar covalent, so
   hydrocarbons come out nonpolar.
 - For expanded-octet atoms the app prefers the structure with the fewest formal
   charges (for example O=S=O for SO₂). The octet-only structure with formal charges
@@ -76,8 +102,15 @@ publishes `main` to GitHub Pages. One-time setup in the repository:
   distortion (below 109.5°, below 90° and so on) match the textbook; exact values
   differ slightly from measured ones.
 
+- **Bond-enthalpy estimates are approximate by design.** CH₄ combustion comes out
+  at −800 kJ against −802.5 kJ tabulated. NH₃ formation comes out at about
+  −109 kJ against −91.8 kJ (about 19% off) because average N–H and N≡N values do
+  not fit NH₃ exactly. The app shows both numbers and says why they differ.
+- The Build tab's RDKit check downloads RDKit (about 7 MB) from jsDelivr the first
+  time it is pressed, so it needs internet access; everything else works offline.
+
 ## Roadmap status
 
-Done: Phase 0 (setup, data, first tests) and Phase 1 (builder and VSEPR).
-Next: RDKit.js cross-check, then Phase 2 (IMFs and boiling-point ranking),
-Phase 3 (thermodynamics), Phase 4 (acids and bases).
+All phases of the roadmap (0–5) and the pedagogy layer are built. Ideas beyond the
+roadmap: teacher accounts and class dashboards (needs a backend), more molecules
+with rings in the IMF sets, and Nernst-equation concentration sliders for cells.
