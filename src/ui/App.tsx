@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { BuildPage } from './pages/BuildPage';
 import { ExperimentsPage } from './pages/ExperimentsPage';
+import { LabAbout } from './LabAbout';
 import { shareLink } from './share';
 import { useStore } from './store';
 
@@ -85,6 +86,8 @@ export function App() {
         </div>
         {shareOpen && tab === 'build' && <SharePanel onClose={() => setShareOpen(false)} />}
       </header>
+
+      <LabAbout tab={tab} />
 
       {tab === 'build' ? (
         <BuildPage />

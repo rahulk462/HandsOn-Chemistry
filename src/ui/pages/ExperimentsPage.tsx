@@ -105,12 +105,19 @@ function useRound(playing: boolean, cycle: number) {
 
 /** Swap views inside a view transition where the browser has one, so the slide grows into place. */
 function morph(update: () => void, still: boolean) {
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  type VT = { ready: Promise<void>; finished: Promise<void>; updateCallbackDone: Promise<void> };
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => VT };
   if (still || !doc.startViewTransition) return update();
-  doc.startViewTransition(() => flushSync(update));
+  const t = doc.startViewTransition(() => flushSync(update));
+  // A quick second click skips the first transition; that is expected, not an error.
+  const quiet = () => {};
+  t.ready.catch(quiet);
+  t.finished.catch(quiet);
+  t.updateCallbackDone.catch(quiet);
 }
 
-const N = SLIDES.length;
+/** The pile: an About slide on top, then one slide per experiment. */
+const N = SLIDES.length + 1;
 
 export function ExperimentsPage() {
   const room = useRef<HTMLDivElement>(null);
@@ -136,6 +143,7 @@ export function ExperimentsPage() {
   const current = Math.min(N - 1, Math.max(0, Math.round(pos)));
   // Where the stack is heading: repeated presses during a move keep counting from here.
   const target = useRef(0);
+  const finish = useRef(0);
 
   // The room scrolls one screen per slide; scroll position becomes a slide position.
   useEffect(() => {
@@ -167,7 +175,15 @@ export function ExperimentsPage() {
       if (!el) return;
       const n = Math.max(0, Math.min(N - 1, i));
       target.current = n;
-      el.scrollTo({ top: n * el.clientHeight, behavior: still ? 'auto' : 'smooth' });
+      // One step glides; a jump of several slides goes straight there, since snapping can halt a long glide part way.
+      const far = Math.abs(n * el.clientHeight - el.scrollTop) > el.clientHeight * 1.5;
+      el.scrollTo({ top: n * el.clientHeight, behavior: still || far ? 'auto' : 'smooth' });
+      // If something cuts the smooth scroll short, finish the move so the pile never rests between slides.
+      window.clearTimeout(finish.current);
+      finish.current = window.setTimeout(() => {
+        if (Math.abs(el.scrollTop - n * el.clientHeight) > 2) el.scrollTo({ top: n * el.clientHeight, behavior: 'auto' });
+        target.current = n;
+      }, 900);
     },
     [still],
   );
@@ -230,7 +246,7 @@ export function ExperimentsPage() {
       else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) (e.preventDefault(), go(base() - 1));
       else if (e.key === 'Home') (e.preventDefault(), go(0));
       else if (e.key === 'End') (e.preventDefault(), go(N - 1));
-      else if (e.key === 'Enter') (e.preventDefault(), expand(current));
+      else if (e.key === 'Enter') (e.preventDefault(), current === 0 ? showAbout(true) : expand(current));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -248,17 +264,18 @@ export function ExperimentsPage() {
           <button className="about-btn" onClick={() => showAbout(true)} aria-haspopup="dialog">
             How to use this lab
           </button>
-          {SLIDES.map((s, i) => (
+          <IntroSlide rel={0 - pos} top={current === 0 && open === null} onGuide={() => showAbout(true)} onJump={go} />
+          {SLIDES.map((s, k) => (
             <PileSlide
               key={s.id}
               slide={s}
-              i={i}
-              rel={i - pos}
-              top={i === current && open === null}
-              hidden={open === i}
+              i={k + 1}
+              rel={k + 1 - pos}
+              top={k + 1 === current && open === null}
+              hidden={open === k + 1}
               autoplay={noHover && !still}
               still={still}
-              onOpen={() => expand(i)}
+              onOpen={() => expand(k + 1)}
             />
           ))}
           <nav className="pile-foot" aria-label="Slides">
@@ -267,7 +284,7 @@ export function ExperimentsPage() {
             </button>
             <p aria-live="polite">
               <b>{current + 1}</b> of {N}
-              <span className="sr-only">: {SLIDES[current].title}</span>
+              <span className="sr-only">: {current === 0 ? 'About Molecule Lab' : SLIDES[current - 1].title}</span>
             </p>
             <button onClick={() => go(base() + 1)} disabled={current === N - 1} aria-label="Next slide">
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 7.5 6 6 6-6" /></svg>
@@ -275,13 +292,69 @@ export function ExperimentsPage() {
           </nav>
           <p className="pile-hint">{noHover ? 'Swipe up for the next slide. Tap a slide to open it full screen.' : 'Scroll for the next slide. Hover to run it, click to open it full screen.'}</p>
         </div>
-        {SLIDES.map((s, i) => (
-          <div key={s.id} className="snap" style={{ top: `${i * 100}dvh` }} aria-hidden="true" />
+        {Array.from({ length: N }, (_, i) => (
+          <div key={i} className="snap" style={{ top: `${i * 100}dvh` }} aria-hidden="true" />
         ))}
       </div>
-      {open !== null && <FullSlide slide={SLIDES[open]} still={still} onClose={close} />}
+      {open !== null && <FullSlide slide={SLIDES[open - 1]} still={still} onClose={close} />}
       {about && <About onClose={() => showAbout(false)} />}
     </div>
+  );
+}
+
+const TILT = [-1.6, 1.2, -0.7, 1.8, -1.2, 0.9, -1.9, 1.4, -1];
+
+/** Where a slide sits: rel below 0 is lifting off the pile, above 0 is waiting underneath. */
+function pileStyle(i: number, rel: number, top: boolean): CSSProperties {
+  let style: CSSProperties;
+  if (rel < 0) {
+    const t = Math.min(1, -rel);
+    style = { transform: `translateY(${-t * 118}vh) rotate(${-t * 7}deg)`, '--lit': 1 } as CSSProperties;
+  } else {
+    const d = Math.min(rel, 4);
+    style = {
+      transform: `translateY(${d * 16}px) scale(${1 - d * 0.04}) rotate(${TILT[i % TILT.length] * Math.min(d, 1)}deg)`,
+      opacity: rel > 3.5 ? 0 : 1,
+      '--lit': 1 - Math.min(d, 3) * 0.2,
+    } as CSSProperties;
+  }
+  style.zIndex = 100 - i;
+  if (top) (style as Record<string, unknown>).viewTransitionName = 'open-slide';
+  return style;
+}
+
+/** The top of the pile: what the lab is, and a contents list that jumps to any experiment. */
+function IntroSlide({ rel, top, onGuide, onJump }: { rel: number; top: boolean; onGuide: () => void; onJump: (i: number) => void }) {
+  const style = pileStyle(0, rel, false);
+  return (
+    <article className={`pslide intro${top ? ' is-top' : ''}`} style={style} aria-roledescription="slide" aria-label={`1 of ${N}: About Molecule Lab`} aria-hidden={!top} inert={!top}>
+      <div className="slide-text">
+        <p className="slide-unit">Start here</p>
+        <h2>About Molecule Lab</h2>
+        <p className="slide-body">
+          A hands-on AP Chemistry lab that runs in your browser. Each slide below is one experiment, in course order. Scroll to flip through them, hover to preview
+          one, and open it to try it yourself.
+        </p>
+        <div className="slide-actions">
+          <button className="primary" onClick={onGuide}>
+            How to use this lab
+          </button>
+        </div>
+      </div>
+      <nav className="slide-stage contents" aria-label="Experiments in this lab">
+        <p className="contents-h">In this lab</p>
+        <ol>
+          {SLIDES.map((sl, k) => (
+            <li key={sl.id}>
+              <button onClick={() => onJump(k + 1)}>
+                <span>{sl.unit}</span>
+                {sl.title}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </article>
   );
 }
 
@@ -290,21 +363,7 @@ function PileSlide({ slide, i, rel, top, hidden, autoplay, still, onOpen }: { sl
   const [hover, setHover] = useState(false);
   const playing = top && !still && (hover || autoplay);
   const round = useRound(playing, slide.cycle);
-  const tilt = [-1.6, 1.2, -0.7, 1.8, -1.2, 0.9, -1.9, 1.4][i % 8];
-  let style: CSSProperties;
-  if (rel < 0) {
-    const t = Math.min(1, -rel);
-    style = { transform: `translateY(${-t * 118}vh) rotate(${-t * 7}deg)`, '--lit': 1 } as CSSProperties;
-  } else {
-    const d = Math.min(rel, 4);
-    style = {
-      transform: `translateY(${d * 16}px) scale(${1 - d * 0.04}) rotate(${tilt * Math.min(d, 1)}deg)`,
-      opacity: rel > 3.5 ? 0 : 1,
-      '--lit': 1 - Math.min(d, 3) * 0.2,
-    } as CSSProperties;
-  }
-  style.zIndex = 100 - i;
-  if (top) (style as Record<string, unknown>).viewTransitionName = 'open-slide';
+  const style = pileStyle(i, rel, top);
   const { Scene } = slide;
   return (
     <article
